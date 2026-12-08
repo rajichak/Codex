@@ -1,0 +1,247 @@
+{
+  "nextOrderId": 2003,
+  "nextSettlementId": 3001,
+  "products": [
+    {
+      "id": 1,
+      "sku": "DEMO-001",
+      "name": "Sample product 1",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "1006",
+      "price": 100,
+      "stock": 18,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 2,
+      "sku": "DEMO-002",
+      "name": "Sample product 2",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0713",
+      "price": 120,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 3,
+      "sku": "DEMO-003",
+      "name": "Sample product 3",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "1104",
+      "price": 130,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 4,
+      "sku": "DEMO-004",
+      "name": "Sample product 4",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "1512",
+      "price": 140,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 5,
+      "sku": "DEMO-005",
+      "name": "Sample product 5",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "1508",
+      "price": 150,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 6,
+      "sku": "DEMO-006",
+      "name": "Sample product 6",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0405",
+      "price": 160,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 7,
+      "sku": "DEMO-007",
+      "name": "Sample product 7",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0405",
+      "price": 170,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 8,
+      "sku": "DEMO-008",
+      "name": "Sample product 8",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0902",
+      "price": 180,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 9,
+      "sku": "DEMO-009",
+      "name": "Sample product 9",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0901",
+      "price": 200,
+      "stock": 19,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 10,
+      "sku": "DEMO-010",
+      "name": "Sample product 10",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "1701",
+      "price": 200,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 11,
+      "sku": "DEMO-011",
+      "name": "Sample product 11",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "0904",
+      "price": 210,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 12,
+      "sku": "DEMO-012",
+      "name": "Sample product 12",
+      "category": "Demo goods",
+      "unit": "item",
+      "hsn": "2106",
+      "price": 220,
+      "stock": 20,
+      "reserved": 0,
+      "reorderLevel": 5
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Sample Customer 1",
+      "phone": "0000000000",
+      "type": "Retail",
+      "gstin": "",
+      "creditLimit": 1000,
+      "openingBalance": 0,
+      "totalBilled": 210,
+      "totalSettled": 50,
+      "balance": 160
+    },
+    {
+      "id": 2,
+      "name": "Sample Customer 2",
+      "phone": "0000000000",
+      "type": "Retail",
+      "gstin": "",
+      "creditLimit": 1000,
+      "openingBalance": 0,
+      "totalBilled": 236,
+      "totalSettled": 0,
+      "balance": 236
+    }
+  ],
+  "orders": [
+    {
+      "id": 2001,
+      "date": "01/06/2025",
+      "customer": "Sample Customer 1",
+      "customerId": 1,
+      "paymentMode": "cash",
+      "status": "completed",
+      "items": [
+        {
+          "id": 1,
+          "sku": "DEMO-001",
+          "name": "Sample product 1",
+          "hsn": "1006",
+          "price": 100,
+          "qty": 2
+        }
+      ],
+      "coupon": "",
+      "subtotal": 200,
+      "discount": 0,
+      "tax": 10,
+      "total": 210
+    },
+    {
+      "id": 2002,
+      "date": "15/06/2025",
+      "customer": "Sample Customer 2",
+      "customerId": 2,
+      "paymentMode": "cash",
+      "status": "completed",
+      "items": [
+        {
+          "id": 9,
+          "sku": "DEMO-009",
+          "name": "Sample product 9",
+          "hsn": "0901",
+          "price": 200,
+          "qty": 1
+        }
+      ],
+      "coupon": "",
+      "subtotal": 200,
+      "discount": 0,
+      "tax": 36,
+      "total": 236
+    }
+  ],
+  "settlements": [
+    {
+      "id": 3000,
+      "customerId": 1,
+      "customerName": "Sample Customer 1",
+      "date": "20/06/2025",
+      "amount": 50,
+      "mode": "cash",
+      "note": "Sample demo settlement"
+    }
+  ],
+  "auditLog": [
+    {
+      "ts": "2025-06-01T10:00:00.000Z",
+      "action": "ORDER_CREATED",
+      "details": "Sample demo order"
+    },
+    {
+      "ts": "2025-06-20T10:00:00.000Z",
+      "action": "KHATA_SETTLEMENT",
+      "details": "Sample demo settlement"
+    }
+  ]
+}
