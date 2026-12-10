@@ -2,11 +2,7 @@ name: ShopLedger tests
 
 on:
   push:
-    paths:
-      - 'ShopLedger/**'
   pull_request:
-    paths:
-      - 'ShopLedger/**'
 
 jobs:
   node-tests:
