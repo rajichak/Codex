@@ -10,7 +10,7 @@ This checklist records the project lifecycle. The challenge message names **Unde
 | Build | `lib/day-close.js`, `routes/reports.js`, Day Close UI | Before/after diff and Codex implementation session. |
 | Test | `test/day-close.test.js`, full `npm test` output | Test run, edge cases, and any corrected failures. |
 | Review | Read-only and synthetic-data decisions | Codex review findings and how each was resolved. |
-| Ship | README runnable steps and public repository | Runnable demo or release URL and commit link. |
+| Ship | [ShopLedger project on GitHub](https://github.com/rajichak/Codex/tree/main/ShopLedger) and README runnable steps | Public repository and runnable local release. |
 | Automate | [stand-alone workflow](../../.github/workflows/test.yml) and [wrapper-repository workflow](https://github.com/rajichak/Codex/blob/main/.github/workflows/shopledger.yml) | [GitHub Actions run](https://github.com/rajichak/Codex/actions/runs/48532684117) passed for the published checker commit. |
 
 ## Session record template
@@ -33,5 +33,4 @@ Evidence link/screenshot:
 
 - No shopkeeper interviews have been recorded yet; the problem statement is a hypothesis based on the ShopLedger issues reported during development.
 - Add the actual model and reasoning-effort labels from the Codex UI for each session.
-- The GitHub repository is private, so the challenge's public-repository requirement is not met yet. Publish only after reviewing the sanitized repository contents.
-- There is no hosted live URL; README instructions provide a local runnable release.
+- The public repository is available at [rajichak/Codex](https://github.com/rajichak/Codex). No hosted live URL is set up; the challenge accepts a runnable release, and the README has local start instructions.
