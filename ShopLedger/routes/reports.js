@@ -4,8 +4,22 @@ var store = require('../lib/store');
 var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
+var dayClose = require('../lib/day-close');
+var dates = require('../lib/dates');
+var dayCloseDemo = require('../data/day-close-demo.json');
 
 var router = express.Router();
+
+router.get('/day-close', function (req, res) {
+  var db = store.read();
+  var report = dayClose.build(db, req.query.date || dates.today());
+  if (!report.ok) return res.status(400).json({ error: report.error });
+  res.json(report);
+});
+
+router.get('/day-close/demo', function (req, res) {
+  res.json(dayClose.build(dayCloseDemo.data, dayCloseDemo.date, 'demo'));
+});
 
 router.get('/reports/dashboard', function (req, res) {
   var db = store.read();

@@ -1,0 +1,95 @@
+{
+  "date": "2026-06-15",
+  "data": {
+    "products": [
+      { "id": 1, "name": "Demo Rice 1kg", "stock": 8, "reserved": 2 },
+      { "id": 2, "name": "Demo Tea 250g", "stock": 1, "reserved": 3 }
+    ],
+    "orders": [
+      {
+        "id": 1001,
+        "date": "15/06/2026",
+        "customer": "Walk-in",
+        "paymentMode": "cash",
+        "status": "completed",
+        "coupon": "",
+        "subtotal": 200,
+        "discount": 0,
+        "tax": 10,
+        "total": 210,
+        "items": [
+          { "id": 1, "sku": "DEMO-RICE", "name": "Demo Rice 1kg", "hsn": "1006", "price": 100, "qty": 2 }
+        ]
+      },
+      {
+        "id": 1002,
+        "date": "15/06/2026",
+        "customer": "Walk-in",
+        "paymentMode": "upi",
+        "status": "completed",
+        "coupon": "SAVE10",
+        "subtotal": 1000,
+        "discount": 100,
+        "tax": 150,
+        "total": 1050,
+        "items": [
+          { "id": 3, "sku": "DEMO-TEA", "name": "Demo Tea 250g", "hsn": "0902", "price": 1000, "qty": 1 }
+        ]
+      },
+      {
+        "id": 1003,
+        "date": "15/06/2026",
+        "customer": "Demo Wholesale",
+        "customerId": 7,
+        "paymentMode": "khata",
+        "status": "pending",
+        "coupon": "",
+        "subtotal": 500,
+        "discount": 0,
+        "tax": 25,
+        "total": 525,
+        "items": [
+          { "id": 1, "sku": "DEMO-RICE", "name": "Demo Rice 1kg", "hsn": "1006", "price": 100, "qty": 5 }
+        ]
+      },
+      {
+        "id": 1004,
+        "date": "15/06/2026",
+        "customer": "Walk-in",
+        "paymentMode": "cash",
+        "status": "cancelled",
+        "coupon": "",
+        "subtotal": 100,
+        "discount": 0,
+        "tax": 5,
+        "total": 105,
+        "items": [
+          { "id": 1, "sku": "DEMO-RICE", "name": "Demo Rice 1kg", "hsn": "1006", "price": 100, "qty": 1 }
+        ]
+      },
+      {
+        "id": 1005,
+        "date": "15/06/2026",
+        "customer": "Walk-in",
+        "paymentMode": "giftcard",
+        "status": "completed",
+        "coupon": "",
+        "subtotal": 50,
+        "discount": 0,
+        "tax": 2.5,
+        "total": 52.5,
+        "items": [
+          { "id": 4, "sku": "DEMO-OIL", "name": "Demo Oil 100ml", "hsn": "1512", "price": 50, "qty": 1 }
+        ]
+      }
+    ],
+    "customers": [
+      { "id": 7, "name": "Demo Wholesale", "openingBalance": 0, "totalBilled": 525, "totalSettled": 100, "balance": 425 },
+      { "id": 8, "name": "Demo Retail A", "openingBalance": 0, "totalBilled": 200, "totalSettled": 230, "balance": -30 },
+      { "id": 9, "name": "Demo Retail B", "openingBalance": 20, "totalBilled": 100, "totalSettled": 0, "balance": 119 }
+    ],
+    "settlements": [
+      { "id": 501, "customerId": 7, "customerName": "Demo Wholesale", "date": "15/06/2026", "amount": 100, "mode": "upi", "note": "Demo partial payment" }
+    ]
+  }
+}

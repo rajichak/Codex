@@ -5,6 +5,7 @@ var customersList = [];
 var apiSessionReady = false;
 var apiSessionPending = false;
 var apiSessionCallbacks = [];
+var currentDayCloseReport = null;
 
 function finishApiSession(status) {
   apiSessionPending = false;
@@ -563,8 +564,133 @@ function loadGstReconciliation() {
   });
 }
 
+function localDateInputValue() {
+  var now = new Date();
+  var month = String(now.getMonth() + 1);
+  var day = String(now.getDate());
+  if (month.length < 2) month = '0' + month;
+  if (day.length < 2) day = '0' + day;
+  return now.getFullYear() + '-' + month + '-' + day;
+}
+
+function renderDayClose(report) {
+  currentDayCloseReport = report;
+  document.getElementById('close-error').textContent = '';
+  document.getElementById('close-date').value = report.date;
+  document.getElementById('close-scope-note').textContent =
+    (report.source === 'demo' ? 'Sample scenario · invented data · ' : 'Live saved records · ') + report.scopeNote;
+
+  var summary = report.summary;
+  document.getElementById('close-recorded-total').textContent = fmtMoney(summary.recordedOrderValue);
+  document.getElementById('close-order-count').textContent =
+    summary.orderCount + ' orders · ' + summary.cancelledOrderCount + ' cancelled excluded';
+  document.getElementById('close-completed-total').textContent = fmtMoney(summary.completedOrderValue);
+  document.getElementById('close-completed-count').textContent = summary.completedOrderCount + ' completed orders';
+  document.getElementById('close-pending-total').textContent = fmtMoney(summary.pendingOrderValue);
+  document.getElementById('close-pending-count').textContent = summary.pendingOrderCount + ' pending orders';
+  document.getElementById('close-issue-count').textContent = String(report.issueCount);
+  document.getElementById('close-issue-summary').textContent =
+    report.errorCount + ' errors · ' + report.warningCount + ' warnings';
+
+  var modeNames = { cash: 'Cash', upi: 'UPI', khata: 'Khata', other: 'Other / unrecognized' };
+  var modeHtml = '';
+  for (var mode in modeNames) {
+    if (Object.prototype.hasOwnProperty.call(modeNames, mode)) {
+      modeHtml += '<tr><td>' + modeNames[mode] + '</td><td class="r">' +
+        fmtMoney(summary.orderValueByMode[mode]) + '</td></tr>';
+    }
+  }
+  document.querySelector('#day-close-payment-table tbody').innerHTML = modeHtml;
+  document.getElementById('close-settlements').innerHTML =
+    '<div><strong>Recorded GST:</strong> ' + fmtMoney(summary.gstTotal) +
+    ' · <strong>Discounts:</strong> ' + fmtMoney(summary.discountTotal) + '</div>' +
+    '<div style="margin-top:8px"><strong>Khata settlements recorded:</strong> ' + fmtMoney(summary.settlementsRecorded) +
+    ' <span class="prod-cat">(Cash ' + fmtMoney(summary.settlementsByMode.cash) +
+    ' · UPI ' + fmtMoney(summary.settlementsByMode.upi) +
+    ' · Other ' + fmtMoney(summary.settlementsByMode.other) + ')</span></div>';
+
+  var issueHtml = '';
+  for (var i = 0; i < report.issues.length; i++) {
+    var issue = report.issues[i];
+    var severityClass = issue.severity === 'error' ? 'cancelled' : 'pending';
+    issueHtml += '<tr><td><span class="status-pill ' + severityClass + '">' +
+      escapeHtml(issue.severity) + '</span></td><td>' + escapeHtml(issue.category) +
+      '</td><td>' + escapeHtml(issue.reference) + '</td><td>' + escapeHtml(issue.message) + '</td></tr>';
+  }
+  if (!issueHtml) {
+    issueHtml = '<tr><td colspan="4" class="c">No issues found for this date.</td></tr>';
+  }
+  document.querySelector('#day-close-issues-table tbody').innerHTML = issueHtml;
+
+  var statusPill = document.getElementById('close-status-pill');
+  if (report.errorCount) {
+    statusPill.className = 'status-pill cancelled';
+    statusPill.textContent = report.errorCount + ' errors to review';
+  } else if (report.warningCount) {
+    statusPill.className = 'status-pill pending';
+    statusPill.textContent = report.warningCount + ' warnings to review';
+  } else {
+    statusPill.className = 'status-pill completed';
+    statusPill.textContent = 'No issues found';
+  }
+  document.getElementById('btn-close-export').disabled = false;
+}
+
+function loadDayClose(useDemo) {
+  var errorEl = document.getElementById('close-error');
+  errorEl.textContent = '';
+  var url = useDemo
+    ? '/api/day-close/demo'
+    : '/api/day-close?date=' + encodeURIComponent(document.getElementById('close-date').value || localDateInputValue());
+  get(url, function (data, status) {
+    if (!data || !data.ok) {
+      errorEl.textContent = (data && data.error) || 'Could not load the day-close report (HTTP ' + status + ').';
+      currentDayCloseReport = null;
+      document.getElementById('btn-close-export').disabled = true;
+      return;
+    }
+    renderDayClose(data);
+  });
+}
+
+function csvCell(value) {
+  return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+}
+
+function exportDayCloseCsv() {
+  if (!currentDayCloseReport) return;
+  var report = currentDayCloseReport;
+  var rows = [
+    ['Section', 'Reference', 'Finding', 'Amount'],
+    ['Summary', 'Recorded order value', '', report.summary.recordedOrderValue],
+    ['Summary', 'Completed order value', '', report.summary.completedOrderValue],
+    ['Summary', 'Pending order value', '', report.summary.pendingOrderValue],
+    ['Summary', 'Recorded GST', '', report.summary.gstTotal],
+    ['Summary', 'Discounts', '', report.summary.discountTotal],
+    ['Summary', 'Khata settlements recorded', '', report.summary.settlementsRecorded]
+  ];
+  for (var mode in report.summary.orderValueByMode) {
+    if (Object.prototype.hasOwnProperty.call(report.summary.orderValueByMode, mode)) {
+      rows.push(['Payment mode', mode, '', report.summary.orderValueByMode[mode]]);
+    }
+  }
+  for (var i = 0; i < report.issues.length; i++) {
+    var issue = report.issues[i];
+    rows.push([issue.severity + ': ' + issue.category, issue.reference, issue.message, '']);
+  }
+  var csv = rows.map(function (row) {
+    return row.map(csvCell).join(',');
+  }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'shopledger-day-close-' + report.date + (report.source === 'demo' ? '-demo' : '') + '.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 function showTab(which) {
-  var tabs = ['new', 'orders', 'khata', 'audit'];
+  var tabs = ['new', 'orders', 'khata', 'audit', 'close'];
   for (var i = 0; i < tabs.length; i++) {
     var t = tabs[i];
     document.getElementById('view-' + t).style.display = (t === which) ? '' : 'none';
@@ -576,6 +702,7 @@ function showTab(which) {
     loadGstReconciliation();
     renderInventoryAuditTable();
   }
+  if (which === 'close') loadDayClose(false);
 }
 
 // Event bindings
@@ -583,7 +710,12 @@ document.getElementById('tab-new').onclick = function () { showTab('new'); retur
 document.getElementById('tab-orders').onclick = function () { showTab('orders'); return false; };
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
+document.getElementById('tab-close').onclick = function () { showTab('close'); return false; };
 document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
+document.getElementById('close-date').value = localDateInputValue();
+document.getElementById('btn-run-close').onclick = function () { loadDayClose(false); };
+document.getElementById('btn-close-demo').onclick = function () { loadDayClose(true); };
+document.getElementById('btn-close-export').onclick = exportDayCloseCsv;
 
 document.getElementById('pos-search').oninput = function () {
   renderCatalogTable();

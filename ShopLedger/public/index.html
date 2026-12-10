@@ -67,6 +67,9 @@
       <a href="#audit" id="tab-audit" class="tab-link">
         Inventory &amp; GST Audit <span class="tab-badge warn" id="badge-audit">!</span>
       </a>
+      <a href="#close" id="tab-close" class="tab-link">
+        Day Close
+      </a>
     </nav>
 
     <!-- TAB 1: NEW ORDER (POS) -->
@@ -398,6 +401,57 @@
             </thead>
             <tbody></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: READ-ONLY DAY-CLOSE CHECKER -->
+    <section id="view-close" class="tab-view" style="display:none">
+      <div class="panel close-controls-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Day-Close Checker</h2>
+            <p class="panel-desc">Reconcile saved orders, invoice GST, payment modes, Khata balances, and inventory warnings. This report is read-only.</p>
+          </div>
+          <div class="close-controls">
+            <label for="close-date">Business date</label>
+            <input type="date" id="close-date">
+            <button type="button" class="btn btn-secondary" id="btn-run-close">Check day</button>
+            <button type="button" class="btn btn-ghost" id="btn-close-demo">View sample</button>
+            <button type="button" class="btn btn-ghost" id="btn-close-export" disabled>Download CSV</button>
+          </div>
+        </div>
+        <p class="close-scope-note" id="close-scope-note" role="note">Choose a date and run the check. The sample uses invented data and never reads the saved database.</p>
+        <div id="close-error" class="err" role="alert"></div>
+      </div>
+
+      <div class="kpi-grid close-kpis" id="close-kpis">
+        <div class="kpi-card"><div class="kpi-label">Recorded Order Value</div><div class="kpi-value" id="close-recorded-total">₹0.00</div><div class="kpi-foot" id="close-order-count">No report loaded</div></div>
+        <div class="kpi-card"><div class="kpi-label">Completed Orders</div><div class="kpi-value" id="close-completed-total">₹0.00</div><div class="kpi-foot" id="close-completed-count">Completed order value</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Dispatch</div><div class="kpi-value" id="close-pending-total">₹0.00</div><div class="kpi-foot" id="close-pending-count">Pending order value</div></div>
+        <div class="kpi-card"><div class="kpi-label">Issues Found</div><div class="kpi-value" id="close-issue-count">0</div><div class="kpi-foot" id="close-issue-summary">Run a check to see findings</div></div>
+      </div>
+
+      <div class="close-columns">
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Recorded Order Value by Payment Mode</h2><p class="panel-desc">These are saved order labels, not verified cash or bank deposits.</p></div></div>
+          <div class="table-wrap">
+            <table id="day-close-payment-table" class="data-table">
+              <thead><tr><th>Recorded mode</th><th class="r">Order value</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="close-settlements" id="close-settlements"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Review These Items</h2><p class="panel-desc">Findings suggest what to inspect; the checker never changes records.</p></div><div id="close-status-pill" class="status-pill pending">Not checked</div></div>
+          <div class="table-wrap">
+            <table id="day-close-issues-table" class="data-table">
+              <thead><tr><th>Severity</th><th>Area</th><th>Reference</th><th>What to review</th></tr></thead>
+              <tbody><tr><td colspan="4" class="c">Choose a date and run the check, or view the sample.</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

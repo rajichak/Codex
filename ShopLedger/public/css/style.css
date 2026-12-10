@@ -797,3 +797,81 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Read-only day-close report */
+.close-controls-panel .panel-header {
+  flex-wrap: wrap;
+}
+
+.close-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.close-controls label {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.close-controls input {
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #0f172a;
+  background: #fff;
+}
+
+.close-scope-note {
+  margin: 0;
+  padding: 12px 20px;
+  color: #475569;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.close-kpis {
+  margin-top: 16px;
+}
+
+.close-columns {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.5fr);
+  gap: 16px;
+}
+
+.close-settlements {
+  padding: 14px 18px;
+  color: #475569;
+  border-top: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.close-settlements strong {
+  color: #0f172a;
+}
+
+#day-close-issues-table td:last-child {
+  min-width: 240px;
+  white-space: normal;
+}
+
+#btn-close-export:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .close-columns {
+    grid-template-columns: 1fr;
+  }
+  .close-controls {
+    justify-content: flex-start;
+  }
+}
