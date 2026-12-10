@@ -53,9 +53,26 @@ exports.chargeOrderToKhata = function (db, customerId, orderTotal) {
 
 exports.reverseOrderDebit = function (db, customerId, orderTotal) {
   var c = findCustomer(db, customerId);
-  if (!c) return;
-  c.totalBilled = Math.max(0, round2((c.totalBilled || 0) - Number(orderTotal)));
-  c.balance = round2((c.openingBalance || 0) + c.totalBilled - (c.totalSettled || 0));
+  if (!c) return { ok: true };
+
+  var newTotalBilled = Math.max(0, round2((c.totalBilled || 0) - Number(orderTotal)));
+  var projectedBalance = round2(
+    Number(c.openingBalance || 0) +
+    newTotalBilled -
+    Number(c.totalSettled || 0)
+  );
+  if (projectedBalance < 0) {
+    return {
+      ok: false,
+      error: 'Cannot cancel this order: reversing it would leave ' + c.name +
+        ' with a balance of -₹' + Math.abs(projectedBalance).toFixed(2) +
+        '. Refund or reconcile the payment first.'
+    };
+  }
+
+  c.totalBilled = newTotalBilled;
+  c.balance = projectedBalance;
+  return { ok: true, customer: c };
 };
 
 // Records a customer payment settling their outstanding Khata balance
@@ -70,6 +87,20 @@ exports.recordSettlement = function (db, customerId, amount, mode, note) {
   settlementAmount = round2(settlementAmount);
   if (settlementAmount <= 0) {
     return { ok: false, error: 'Settlement amount must be greater than zero' };
+  }
+
+  var outstanding = round2(
+    Number(c.openingBalance || 0) +
+    Number(c.totalBilled || 0) -
+    Number(c.totalSettled || 0)
+  );
+  var maxSettlement = Math.max(0, outstanding);
+  if (settlementAmount > maxSettlement) {
+    var maxText = maxSettlement.toFixed(2);
+    return {
+      ok: false,
+      error: 'You have only ₹' + maxText + ' outstanding. Enter ₹' + maxText + ' or less.'
+    };
   }
 
   // Update customer ledger totals

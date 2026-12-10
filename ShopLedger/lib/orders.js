@@ -2,6 +2,27 @@ var dates = require('./dates');
 var inventory = require('./inventory');
 var ledger = require('./ledger');
 
+exports.normalizeNewOrderStatus = function (status) {
+  var normalized = status == null || status === '' ? 'completed' : status;
+  if (typeof normalized !== 'string' ||
+      (normalized !== 'completed' && normalized !== 'pending')) return null;
+  return normalized;
+};
+
+exports.normalizePaymentMode = function (paymentMode) {
+  if (paymentMode == null || paymentMode === '') return 'cash';
+  if (typeof paymentMode !== 'string') return null;
+  var normalized = paymentMode.trim().toLowerCase();
+  if (normalized !== 'cash' && normalized !== 'upi' && normalized !== 'khata') return null;
+  return normalized;
+};
+
+exports.parseOrderQuantity = function (value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  var quantity = Number(value);
+  return Number.isSafeInteger(quantity) && quantity >= 1 ? quantity : null;
+};
+
 exports.add = function (db, orderData) {
   var order = {
     id: db.nextOrderId++,
@@ -37,17 +58,19 @@ exports.cancel = function (db, id, reason) {
     return { ok: false, error: 'Order #' + order.id + ' is already cancelled' };
   }
 
+  // Prevent a paid Khata order reversal from turning payments into an
+  // untracked negative balance. Check this before changing order or stock.
+  if (order.paymentMode === 'khata' && order.customerId) {
+    var reversal = ledger.reverseOrderDebit(db, order.customerId, order.total);
+    if (reversal && !reversal.ok) return reversal;
+  }
+
   order.status = 'cancelled';
   order.cancelledAt = dates.today();
   order.cancelReason = reason || 'Cancelled by operator';
 
   // Restore the physical stock deducted when this order was placed.
   inventory.restore(db.products, order.items);
-
-  // If billed to customer khata, reverse the debit on their credit account
-  if (order.paymentMode === 'khata' && order.customerId) {
-    ledger.reverseOrderDebit(db, order.customerId, order.total);
-  }
 
   return { ok: true, order: order };
 };
